@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yehor Daily | Бігун з Києва</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080808;
+      --track: #111;
+      --stripe: #1e1e1e;
+      --ember: #e8510a;
+      --ember-dim: #a63a07;
+      --ember-glow: rgba(232,81,10,0.15);
+      --fog: #6a6a6a;
+      --mid: #9a9a9a;
+      --light: #f0ede8;
+      --white: #fff;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--light); font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; background: rgba(8,8,8,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--stripe); }
+    .nav-logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.4rem; letter-spacing: 0.05em; color: var(--white); text-decoration: none; }
+    .nav-logo span { color: var(--ember); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: var(--fog); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a.cta { color: var(--ember); border: 1.5px solid var(--ember); padding: 7px 18px; border-radius: 2px; transition: all 0.2s; }
+    .nav-links a.cta:hover { background: var(--ember); color: var(--white); }
+
+    /* HERO */
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 120px 32px 80px; position: relative; overflow: hidden; }
+    .hero-grid { position: absolute; inset: 0; z-index: 0; background-image: linear-gradient(rgba(232,81,10,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(232,81,10,0.04) 1px, transparent 1px); background-size: 60px 60px; mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 60%, transparent 100%); }
+    .hero-overlay { position: absolute; inset: 0; z-index: 0; background: linear-gradient(135deg, rgba(232,81,10,0.06) 0%, transparent 50%), linear-gradient(to bottom, rgba(8,8,8,0.1) 0%, rgba(8,8,8,0.95) 80%); }
+    .hero-content { position: relative; z-index: 1; max-width: 800px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--ember-glow); border: 1px solid rgba(232,81,10,0.3); border-radius: 100px; padding: 6px 16px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ember); margin-bottom: 24px; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 8px var(--ember); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+    .hero-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(4.5rem, 14vw, 9rem); line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; color: var(--white); margin-bottom: 32px; }
+    .hero-title .outline { -webkit-text-stroke: 2px var(--white); color: transparent; }
+    .hero-title .accent { color: var(--ember); display: block; }
+    .hero-sub { font-size: 1.05rem; color: var(--mid); max-width: 520px; margin-bottom: 48px; line-height: 1.8; }
+    .hero-sub strong { color: var(--light); }
+    .btn-primary { display: inline-flex; align-items: center; gap: 10px; background: var(--ember); color: var(--white); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding: 15px 36px; border-radius: 2px; transition: all 0.2s; }
+    .btn-primary:hover { background: var(--ember-dim); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,81,10,0.3); }
+
+    /* LIVE COUNTER */
+    .live-bar { position: relative; z-index: 1; display: flex; gap: 2px; margin-top: 64px; }
+    .live-stat { flex: 1; background: var(--track); border: 1px solid var(--stripe); padding: 20px 24px; position: relative; overflow: hidden; transition: border-color 0.3s; }
+    .live-stat:hover { border-color: rgba(232,81,10,0.4); }
+    .live-stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--ember), transparent); opacity: 0; transition: opacity 0.3s; }
+    .live-stat:hover::before { opacity: 1; }
+    .live-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fog); margin-bottom: 8px; }
+    .live-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 2.2rem; color: var(--white); line-height: 1; }
+    .live-value span { color: var(--ember); }
+    .live-sub { font-size: 0.72rem; color: var(--fog); margin-top: 4px; }
+
+    /* SECTIONS */
+    .section { padding: 100px 32px; }
+    .section-inner { max-width: 800px; margin: 0 auto; }
+    .section-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ember); margin-bottom: 16px; }
+    .section-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: clamp(2.4rem, 6vw, 4rem); text-transform: uppercase; line-height: 1; color: var(--white); margin-bottom: 20px; }
+    .section-body { color: var(--mid); line-height: 1.85; font-size: 0.98rem; max-width: 600px; }
+    .section-body strong { color: var(--light); }
+
+    /* CHART */
+    .chart-wrap { margin-top: 52px; background: var(--track); border: 1px solid var(--stripe); border-radius: 4px; padding: 32px; }
+    .chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: gap; }
+    .chart-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--white); }
+    .chart-legend { display: flex; gap: 20px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.75rem; color: var(--fog); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .chart-area { position: relative; height: 220px; }
+    svg.chart { width: 100%; height: 100%; overflow: visible; }
+    .chart-tooltip { position: absolute; background: var(--stripe); border: 1px solid rgba(232,81,10,0.4); border-radius: 4px; padding: 10px 14px; font-size: 0.8rem; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap; z-index: 10; }
+    .chart-tooltip strong { color: var(--ember); display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; }
+
+    /* HEATMAP */
+    .heatmap-wrap { margin-top: 32px; }
+    .heatmap-title { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fog); margin-bottom: 16px; }
+    .heatmap-grid { display: flex; gap: 4px; flex-wrap: wrap; }
+    .heatmap-cell { width: 14px; height: 14px; border-radius: 2px; background: var(--stripe); transition: transform 0.1s; cursor: default; }
+    .heatmap-cell:hover { transform: scale(1.3); }
+    .heatmap-cell.ran-easy { background: rgba(232,81,10,0.3); }
+    .heatmap-cell.ran-med { background: rgba(232,81,10,0.6); }
+    .heatmap-cell.ran-hard { background: var(--ember); }
+    .heatmap-cell.today { box-shadow: 0 0 0 1px var(--ember); }
+
+    /* SPEED METER */
+    .meters-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 48px; }
+    .meter-card { background: var(--track); border: 1px solid var(--stripe); padding: 28px 24px; }
+    .meter-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fog); margin-bottom: 16px; }
+    .meter-arc { position: relative; width: 120px; height: 64px; margin: 0 auto 16px; }
+    .meter-arc svg { width: 120px; height: 64px; }
+    .meter-val { text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 2rem; color: var(--white); }
+    .meter-val span { font-size: 1rem; color: var(--fog); }
+    .meter-note { text-align: center; font-size: 0.75rem; color: var(--fog); margin-top: 4px; }
+
+    /* JOURNEY */
+    .journey { margin-top: 52px; }
+    .journey-item { display: grid; grid-template-columns: 80px 1fr; gap: 24px; margin-bottom: 2px; }
+    .journey-day { background: var(--track); border: 1px solid var(--stripe); padding: 20px 16px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+    .journey-day-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.8rem; color: var(--ember); line-height: 1; }
+    .journey-day-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fog); margin-top: 2px; }
+    .journey-body { background: var(--track); border: 1px solid var(--stripe); padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; transition: border-color 0.2s; }
+    .journey-body:hover { border-color: rgba(232,81,10,0.3); }
+    .journey-pace { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--white); }
+    .journey-pace .delta { font-size: 0.85rem; color: var(--ember); margin-left: 8px; }
+    .journey-desc { font-size: 0.84rem; color: var(--fog); margin-top: 4px; }
+    .journey-item.current .journey-day { background: var(--ember-glow); border-color: rgba(232,81,10,0.4); }
+    .journey-item.current .journey-day-num { color: var(--ember); text-shadow: 0 0 20px var(--ember); }
+    .journey-item.goal .journey-day { background: var(--stripe); border-color: var(--stripe); }
+    .journey-item.goal .journey-day-num { color: var(--fog); }
+    .journey-item.goal .journey-pace { color: var(--fog); }
+
+    /* TIKTOK */
+    .tiktok-section { background: var(--track); border-top: 1px solid var(--stripe); border-bottom: 1px solid var(--stripe); padding: 100px 32px; }
+    .content-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; margin-top: 44px; }
+    .content-card { background: var(--bg); padding: 28px 24px; border-top: 2px solid transparent; transition: all 0.25s; cursor: default; }
+    .content-card:hover { border-color: var(--ember); background: #0d0d0d; }
+    .content-card-icon { font-size: 1.8rem; margin-bottom: 12px; }
+    .content-card-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--white); margin-bottom: 8px; }
+    .content-card-desc { font-size: 0.84rem; color: var(--fog); line-height: 1.65; }
+    .tiktok-cta { margin-top: 44px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .btn-white { display: inline-flex; align-items: center; gap: 10px; background: var(--white); color: var(--bg); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; padding: 14px 32px; border-radius: 2px; transition: all 0.2s; }
+    .btn-white:hover { background: var(--light); transform: translateY(-2px); }
+    .follower-count { font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; color: var(--fog); letter-spacing: 0.1em; text-transform: uppercase; }
+    .follower-count strong { color: var(--ember); }
+
+    /* COLLAB */
+    .collab-form { margin-top: 44px; display: flex; flex-direction: column; gap: 16px; max-width: 600px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fog); }
+    .form-group input, .form-group textarea, .form-group select { background: var(--track); border: 1px solid var(--stripe); border-radius: 2px; padding: 12px 16px; color: var(--light); font-family: 'Inter', sans-serif; font-size: 0.9rem; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--ember); }
+    .form-group select option { background: var(--track); }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-submit { display: inline-flex; align-items: center; gap: 10px; background: var(--ember); color: var(--white); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.1em; text-transform: uppercase; border: none; cursor: pointer; padding: 14px 32px; border-radius: 2px; transition: all 0.2s; align-self: flex-start; }
+    .form-submit:hover { background: var(--ember-dim); transform: translateY(-2px); }
+    .form-note { font-size: 0.78rem; color: var(--fog); }
+    .form-success { display: none; background: var(--ember-glow); border: 1px solid rgba(232,81,10,0.3); border-radius: 4px; padding: 24px; }
+    .form-success.show { display: block; }
+    .form-success p { color: var(--light); }
+
+    /* FOOTER */
+    footer { padding: 48px 32px; text-align: center; border-top: 1px solid var(--stripe); }
+    .footer-logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 2rem; color: var(--white); margin-bottom: 12px; }
+    .footer-logo span { color: var(--ember); }
+    footer p { font-size: 0.8rem; color: var(--fog); }
+    footer a { color: var(--ember); text-decoration: none; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 18px; }
+      .nav-links a:not(.cta) { display: none; }
+      .hero { padding: 100px 18px 56px; }
+      .live-bar { flex-direction: column; }
+      .section { padding: 64px 18px; }
+      .tiktok-section { padding: 64px 18px; }
+      .content-cards { grid-template-columns: 1fr; }
+      .meters-row { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .journey-item { grid-template-columns: 64px 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">YEHOR<span>.</span>DAILY</a>
+  <div class="nav-links">
+    <a href="#progress">Прогрес</a>
+    <a href="#tiktok">TikTok</a>
+    <a href="#collab">Бренди</a>
+    <a class="cta" href="https://www.tiktok.com/@yehordaily" target="_blank">@yehordaily ↗</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="badge"><div class="badge-dot"></div> Серія активна · День 60+</div>
+    <h1 class="hero-title">
+      <span class="outline">Біжу</span><br>
+      <span class="accent">щодня.</span>
+    </h1>
+    <p class="hero-sub">
+      Я — Єгор з Києва. Публічно долаю шлях від <strong>7:00/km до 5:00/km</strong>.
+      60+ днів поспіль. Без зупинок. Документую кожен крок у TikTok.
+    </p>
+    <a class="btn-primary" href="https://www.tiktok.com/@yehordaily" target="_blank">▶ Дивись мій шлях</a>
+
+    <div class="live-bar">
+      <div class="live-stat">
+        <div class="live-label">🔥 Серія</div>
+        <div class="live-value" id="day-counter">60<span>+</span></div>
+        <div class="live-sub">днів поспіль</div>
+      </div>
+      <div class="live-stat">
+        <div class="live-label">⚡ Темп зараз</div>
+        <div class="live-value">5<span>:30</span></div>
+        <div class="live-sub">хв/км</div>
+      </div>
+      <div class="live-stat">
+        <div class="live-label">🎯 Ціль</div>
+        <div class="live-value">5<span>:00</span></div>
+        <div class="live-sub">хв/км до кінця серії</div>
+      </div>
+      <div class="live-stat">
+        <div class="live-label">📈 Покращення</div>
+        <div class="live-value">-1<span>:30</span></div>
+        <div class="live-sub">від старту (7:00 → 5:30)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section class="section" id="progress">
+  <div class="section-inner">
+    <p class="section-tag reveal">Прогрес · Реальні дані</p>
+    <h2 class="section-title reveal">Як змінився темп</h2>
+    <p class="section-body reveal">Графік мого темпу по тижнях з дня 1. Кожна точка — реальний забіг. <strong>Без прикрас.</strong></p>
+
+    <div class="chart-wrap reveal">
+      <div class="chart-header">
+        <div class="chart-title">Темп по тижнях (хв/км)</div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--ember)"></div>Мій темп</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.2)"></div>Ціль 5:00</div>
+        </div>
+      </div>
+      <div class="chart-area">
+        <svg class="chart" id="pace-chart" viewBox="0 0 700 200" preserveAspectRatio="none"></svg>
+        <div class="chart-tooltip" id="tooltip"></div>
+      </div>
+
+      <div class="heatmap-wrap" style="margin-top:32px;">
+        <div class="heatmap-title">Календар забігів — останні 63 дні</div>
+        <div class="heatmap-grid" id="heatmap"></div>
+      </div>
+    </div>
+
+    <!-- METERS -->
+    <div class="meters-row reveal">
+      <div class="meter-card">
+        <div class="meter-label">Прогрес до цілі</div>
+        <div class="meter-arc">
+          <svg viewBox="0 0 120 64">
+            <path d="M10,60 A50,50 0 0,1 110,60" fill="none" stroke="#1e1e1e" stroke-width="8" stroke-linecap="round"/>
+            <path d="M10,60 A50,50 0 0,1 110,60" fill="none" stroke="url(#grad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="47" id="arc-progress"/>
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#a63a07"/><stop offset="100%" stop-color="#e8510a"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="meter-val">70<span>%</span></div>
+        <div class="meter-note">7:00 → 5:30 → 5:00 ціль</div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-label">Серія до 100 днів</div>
+        <div class="meter-arc">
+          <svg viewBox="0 0 120 64">
+            <path d="M10,60 A50,50 0 0,1 110,60" fill="none" stroke="#1e1e1e" stroke-width="8" stroke-linecap="round"/>
+            <path d="M10,60 A50,50 0 0,1 110,60" fill="none" stroke="url(#grad2)" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="63" id="arc-days"/>
+            <defs><linearGradient id="grad2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#a63a07"/><stop offset="100%" stop-color="#e8510a"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="meter-val">60<span>+</span></div>
+        <div class="meter-note">днів з 100</div>
+      </div>
+    </div>
+
+    <!-- JOURNEY -->
+    <div style="margin-top:52px;">
+      <p class="section-tag reveal">Подорож</p>
+      <h3 class="section-title reveal" style="font-size:2rem;">Від старту до зараз</h3>
+      <div class="journey reveal">
+        <div class="journey-item">
+          <div class="journey-day"><div class="journey-day-num">1</div><div class="journey-day-label">День</div></div>
+          <div class="journey-body">
+            <div class="journey-pace">7:00/km</div>
+            <div class="journey-desc">Перший публічний забіг. Важко дихати після 2км. Але — зроблено.</div>
+          </div>
+        </div>
+        <div class="journey-item">
+          <div class="journey-day"><div class="journey-day-num">14</div><div class="journey-day-label">День</div></div>
+          <div class="journey-body">
+            <div class="journey-pace">6:40/km <span class="delta">↓20 сек</span></div>
+            <div class="journey-desc">Тіло адаптується. Вперше пробіг 5км без зупинки.</div>
+          </div>
+        </div>
+        <div class="journey-item">
+          <div class="journey-day"><div class="journey-day-num">30</div><div class="journey-day-label">День</div></div>
+          <div class="journey-body">
+            <div class="journey-pace">6:10/km <span class="delta">↓50 сек</span></div>
+            <div class="journey-desc">Перший місяць. Серія тримається — навіть після важкого робочого дня.</div>
+          </div>
+        </div>
+        <div class="journey-item current">
+          <div class="journey-day"><div class="journey-day-num">60+</div><div class="journey-day-label">Зараз</div></div>
+          <div class="journey-body">
+            <div class="journey-pace">5:30/km <span class="delta">↓1:30 від старту</span></div>
+            <div class="journey-desc">Стабільна серія. До цілі 30 секунд на км. Відчуваю що можу.</div>
+          </div>
+        </div>
+        <div class="journey-item goal">
+          <div class="journey-day"><div class="journey-day-num">100</div><div class="journey-day-label">Ціль</div></div>
+          <div class="journey-body">
+            <div class="journey-pace" style="color:var(--fog)">5:00/km 🎯</div>
+            <div class="journey-desc" style="color:var(--stripe)">Sub-5:00. Це фінальна ціль серії.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIKTOK -->
+<section class="tiktok-section" id="tiktok">
+  <div class="section-inner">
+    <p class="section-tag reveal">TikTok · @yehordaily</p>
+    <h2 class="section-title reveal">Контент що я роблю</h2>
+    <p class="section-body reveal">Щоденні відео про біг, темп і менталітет. Реально. Без фільтрів. З Києва.</p>
+    <div class="content-cards reveal">
+      <div class="content-card"><div class="content-card-icon">🏃</div><div class="content-card-title">Щоденні забіги</div><div class="content-card-desc">Відео з кожного тренування — темп, маршрут, самопочуття.</div></div>
+      <div class="content-card"><div class="content-card-icon">📊</div><div class="content-card-title">Тижневий прогрес</div><div class="content-card-desc">Порівняння темпу тиждень до тижня. Дані не брешуть.</div></div>
+      <div class="content-card"><div class="content-card-icon">🧠</div><div class="content-card-title">Менталітет бігуна</div><div class="content-card-desc">Як не кинути коли важко. Психологія щоденних звичок.</div></div>
+      <div class="content-card"><div class="content-card-icon">🏙️</div><div class="content-card-title">Київські маршрути</div><div class="content-card-desc">Найкращі місця для бігу в Києві — від парків до набережних.</div></div>
+    </div>
+    <div class="tiktok-cta reveal">
+      <a class="btn-white" href="https://www.tiktok.com/@yehordaily" target="_blank">↗ Підписатись</a>
+      <div class="follower-count">Зростаємо разом · <strong>@yehordaily</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLAB -->
+<section class="section" id="collab">
+  <div class="section-inner">
+    <p class="section-tag reveal">Співпраця</p>
+    <h2 class="section-title reveal">Для брендів</h2>
+    <p class="section-body reveal">Бігаю щодня і документую публічно. Якщо твій продукт для активних людей — давай поговоримо про <strong>чесну інтеграцію</strong>.</p>
+    <div class="collab-form reveal" id="collab-form">
+      <div class="form-row">
+        <div class="form-group"><label>Ім'я / Компанія</label><input type="text" id="fname" placeholder="Nike Ukraine" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="femail" placeholder="hello@brand.com" /></div>
+      </div>
+      <div class="form-group">
+        <label>Тип співпраці</label>
+        <select id="ftype"><option value="">Оберіть...</option><option>Інтеграція у відео</option><option>Амбасадор бренду</option><option>Тест продукту</option><option>Інше</option></select>
+      </div>
+      <div class="form-group"><label>Повідомлення</label><textarea id="fmsg" placeholder="Розкажіть про продукт..."></textarea></div>
+      <button class="form-submit" onclick="submitForm()">Надіслати →</button>
+      <p class="form-note">Відповідаю протягом 24 годин.</p>
+    </div>
+    <div class="form-success" id="fsuccess"><p>✅ Дякую! Відповім протягом 24 годин.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">YEHOR<span>.</span>DAILY</div>
+  <p>© 2026 · Київ, Україна · <a href="https://www.tiktok.com/@yehordaily" target="_blank">@yehordaily</a></p>
+</footer>
+
+<script>
+// PACE CHART
+const weeks = ['Тиж 1','Тиж 2','Тиж 3','Тиж 4','Тиж 5','Тиж 6','Тиж 7','Тиж 8','Зараз'];
+const paces = [420, 408, 400, 388, 378, 365, 355, 342, 330]; // seconds per km
+const goal  = 300;
+
+function secToMin(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+const svg = document.getElementById('pace-chart');
+const W = 700, H = 200, PAD = { t:16, r:20, b:32, l:48 };
+const chartW = W - PAD.l - PAD.r;
+const chartH = H - PAD.t - PAD.b;
+const minP = goal - 10, maxP = Math.max(...paces) + 10;
+
+function xPos(i) { return PAD.l + (i / (paces.length-1)) * chartW; }
+function yPos(v) { return PAD.t + ((v - minP) / (maxP - minP)) * chartH; }
+
+// Goal line
+const gy = yPos(goal);
+const goalLine = document.createElementNS('http://www.w3.org/2000/svg','line');
+goalLine.setAttribute('x1', PAD.l); goalLine.setAttribute('x2', W - PAD.r);
+goalLine.setAttribute('y1', gy); goalLine.setAttribute('y2', gy);
+goalLine.setAttribute('stroke','rgba(255,255,255,0.15)'); goalLine.setAttribute('stroke-dasharray','4,4');
+svg.appendChild(goalLine);
+
+const goalText = document.createElementNS('http://www.w3.org/2000/svg','text');
+goalText.setAttribute('x', W - PAD.r + 4); goalText.setAttribute('y', gy + 4);
+goalText.setAttribute('fill','rgba(255,255,255,0.3)'); goalText.setAttribute('font-size','10');
+goalText.textContent = '5:00';
+svg.appendChild(goalText);
+
+// Area fill
+const areaPoints = paces.map((p,i) => `${xPos(i)},${yPos(p)}`).join(' ');
+const areaPath = `M${PAD.l},${H-PAD.b} L${areaPoints.replace(/(\d+\.?\d*),(\d+\.?\d*)/g, (_,x,y) => `${x},${y}`)} L${xPos(paces.length-1)},${H-PAD.b} Z`;
+const area = document.createElementNS('http://www.w3.org/2000/svg','path');
+const dArea = `M${PAD.l},${H-PAD.b} ` + paces.map((p,i)=>`L${xPos(i)},${yPos(p)}`).join(' ') + ` L${xPos(paces.length-1)},${H-PAD.b} Z`;
+area.setAttribute('d', dArea);
+area.setAttribute('fill','url(#areaGrad)'); area.setAttribute('opacity','0.3');
+const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+const grad = document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+grad.setAttribute('id','areaGrad'); grad.setAttribute('x1','0'); grad.setAttribute('y1','0'); grad.setAttribute('x2','0'); grad.setAttribute('y2','1');
+const s1 = document.createElementNS('http://www.w3.org/2000/svg','stop');
+s1.setAttribute('offset','0%'); s1.setAttribute('stop-color','#e8510a');
+const s2 = document.createElementNS('http://www.w3.org/2000/svg','stop');
+s2.setAttribute('offset','100%'); s2.setAttribute('stop-color','#e8510a'); s2.setAttribute('stop-opacity','0');
+grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs); svg.appendChild(area);
+
+// Line
+const linePts = paces.map((p,i)=>`${xPos(i)},${yPos(p)}`).join(' L');
+const line = document.createElementNS('http://www.w3.org/2000/svg','polyline');
+line.setAttribute('points', linePts.replace('L','').split(' L').map(p=>p).join(' '));
+// rebuild properly
+const linePath = document.createElementNS('http://www.w3.org/2000/svg','path');
+linePath.setAttribute('d', 'M' + paces.map((p,i)=>`${xPos(i)} ${yPos(p)}`).join(' L'));
+linePath.setAttribute('fill','none'); linePath.setAttribute('stroke','#e8510a'); linePath.setAttribute('stroke-width','2.5'); linePath.setAttribute('stroke-linecap','round'); linePath.setAttribute('stroke-linejoin','round');
+svg.appendChild(linePath);
+
+// Dots + labels
+const tooltip = document.getElementById('tooltip');
+paces.forEach((p,i) => {
+  const cx = xPos(i), cy = yPos(p);
+  const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circle.setAttribute('cx',cx); circle.setAttribute('cy',cy); circle.setAttribute('r','5');
+  circle.setAttribute('fill','#e8510a'); circle.setAttribute('stroke','#080808'); circle.setAttribute('stroke-width','2');
+  circle.style.cursor = 'pointer';
+  circle.addEventListener('mouseenter', (e) => {
+    tooltip.style.opacity = '1';
+    tooltip.innerHTML = `<strong>${secToMin(p)}/km</strong>${weeks[i]}`;
+    tooltip.style.left = (cx/W*100) + '%';
+    tooltip.style.top = (cy/H*100 - 40) + '%';
+  });
+  circle.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+  svg.appendChild(circle);
+
+  if (i === paces.length-1) {
+    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+    label.setAttribute('x', cx+8); label.setAttribute('y', cy-8);
+    label.setAttribute('fill','#e8510a'); label.setAttribute('font-size','11'); label.setAttribute('font-weight','700');
+    label.textContent = secToMin(p);
+    svg.appendChild(label);
+  }
+
+  // X labels
+  const xl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  xl.setAttribute('x', cx); xl.setAttribute('y', H-PAD.b+16);
+  xl.setAttribute('fill','#4a4a4a'); xl.setAttribute('font-size','9'); xl.setAttribute('text-anchor','middle');
+  xl.textContent = weeks[i];
+  svg.appendChild(xl);
+});
+
+// HEATMAP
+const hm = document.getElementById('heatmap');
+const intensity = ['ran-hard','ran-med','ran-easy','ran-hard','ran-med','ran-hard','ran-med'];
+for(let i = 0; i < 63; i++) {
+  const cell = document.createElement('div');
+  cell.className = 'heatmap-cell';
+  const type = intensity[i % 7];
+  cell.classList.add(type);
+  if(i === 62) cell.classList.add('today');
+  cell.title = `День ${i+1}`;
+  hm.appendChild(cell);
+}
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+reveals.forEach(el => obs.observe(el));
+
+// FORM
+function submitForm() {
+  const n = document.getElementById('fname').value;
+  const e = document.getElementById('femail').value;
+  if(!n || !e) { alert("Заповніть ім'я та email"); return; }
+  document.getElementById('collab-form').style.display = 'none';
+  document.getElementById('fsuccess').classList.add('show');
+}
+</script>
+</body>
+</html>
